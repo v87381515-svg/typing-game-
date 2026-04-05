@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Roast Typing Game 😂🔥</title>
+
+  <!-- SEO (helps show on Google) -->
+  <meta name="description" content="Play free typing speed test game online. Improve your WPM with fun meme challenges.">
+
+  <style>
+    body {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: Arial;
+      text-align: center;
+      padding: 30px;
+    }
+    #container {
+      max-width: 700px;
+      margin: auto;
+    }
+    #text {
+      font-size: 22px;
+      margin: 20px 0;
+      line-height: 1.6;
+    }
+    .correct { color: #22c55e; }
+    .wrong { color: #ef4444; }
+    input {
+      width: 100%;
+      padding: 12px;
+      font-size: 18px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+    }
+    .stats {
+      margin-top: 15px;
+      font-size: 18px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #22c55e;
+      color: black;
+      cursor: pointer;
+    }
+    #roast {
+      margin-top: 15px;
+      font-size: 20px;
+      color: #facc15;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="container">
+  <h1>😂 Roast Typing Game 🔥</h1>
+
+  <div id="text"></div>
+  <input id="input" placeholder="Start typing..." />
+
+  <div class="stats">
+    ⏱ Time: <span id="time">30</span>s |
+    ⚡ WPM: <span id="wpm">0</span> |
+    🎯 Accuracy: <span id="acc">100</span>%
+  </div>
+
+  <button onclick="startGame()">Restart</button>
+
+  <div id="roast"></div>
+</div>
+
+<script>
+const sentences = [
+  "Type fast or uninstall life",
+  "Your keyboard deserves better",
+  "Even a turtle types faster than you",
+  "Speed up bro this is painful",
+  "Typing slow is a skill issue"
+];
+
+const roasts = [
+  "💀 Bro what was that speed?",
+  "😂 My grandma types faster!",
+  "🔥 Okay okay not bad!",
+  "😎 You got some skills!",
+  "🚀 SPEED DEMON!"
+];
+
+let timer = 30;
+let interval;
+let startTime;
+
+const textEl = document.getElementById("text");
+const input = document.getElementById("input");
+const timeEl = document.getElementById("time");
+const wpmEl = document.getElementById("wpm");
+const accEl = document.getElementById("acc");
+const roastEl = document.getElementById("roast");
+
+let currentText = "";
+
+function startGame() {
+  clearInterval(interval);
+  timer = 30;
+  timeEl.innerText = timer;
+  input.value = "";
+  wpmEl.innerText = 0;
+  accEl.innerText = 100;
+  roastEl.innerText = "";
+
+  currentText = sentences[Math.floor(Math.random() * sentences.length)];
+  displayText();
+
+  startTime = new Date().getTime();
+
+  interval = setInterval(() => {
+    timer--;
+    timeEl.innerText = timer;
+
+    if (timer === 0) {
+      endGame();
+    }
+  }, 1000);
+
+  input.disabled = false;
+  input.focus();
+}
+
+function displayText() {
+  textEl.innerHTML = "";
+  currentText.split("").forEach(char => {
+    const span = document.createElement("span");
+    span.innerText = char;
+    textEl.appendChild(span);
+  });
+}
+
+input.addEventListener("input", () => {
+  const typed = input.value;
+  const spans = textEl.querySelectorAll("span");
+
+  let correct = 0;
+
+  spans.forEach((span, index) => {
+    const char = typed[index];
+
+    if (char == null) {
+      span.classList.remove("correct", "wrong");
+    } else if (char === span.innerText) {
+      span.classList.add("correct");
+      span.classList.remove("wrong");
+      correct++;
+    } else {
+      span.classList.add("wrong");
+      span.classList.remove("correct");
+    }
+  });
+
+  // Accuracy
+  const accuracy = Math.round((correct / typed.length) * 100) || 100;
+  accEl.innerText = accuracy;
+
+  // WPM
+  const timePassed = (new Date().getTime() - startTime) / 1000;
+  const words = typed.length / 5;
+  const wpm = Math.round((words / timePassed) * 60);
+  wpmEl.innerText = wpm || 0;
+});
+
+function endGame() {
+  clearInterval(interval);
+  input.disabled = true;
+
+  const finalWPM = wpmEl.innerText;
+
+  let message = "";
+
+  if (finalWPM < 20) message = roasts[0];
+  else if (finalWPM < 40) message = roasts[1];
+  else if (finalWPM < 60) message = roasts[2];
+  else if (finalWPM < 80) message = roasts[3];
+  else message = roasts[4];
+
+  roastEl.innerText = message;
+
+  // Save best score
+  localStorage.setItem("bestWPM", finalWPM);
+}
+
+startGame();
+</script>
+
+</body>
+</html>
